@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudio Brisa · Demo AppXpand Gestión</title><meta name="theme-color" content="#2563eb"><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><span class="brand">Estudio Brisa</span><span class="demo">Demo con datos de ejemplo</span><a class="cta" href="https://appxpand.netlify.app/#contacto">Solicitar revisión</a></header>
+<nav class="nav" id="nav"></nav>
+<main id="app"></main>
+<footer class="foot">AppXpand Gestión · Todos los datos son inventados. <a href="https://appxpand.netlify.app/#contacto">Quiero algo así para mi negocio</a></footer>
+<script>
+const TAG={resumen:"Próximamente 2027",agenda:"Próximamente 2027",clientes:"Próximamente 2027",presupuestos:"Próximamente 2027"};
+const DATA={
+prof:[{id:"m",n:"Marta",c:"#2563eb"},{id:"l",n:"Lucía",c:"#0f9d8a"},{id:"a",n:"Álex",c:"#a855f7"}],
+serv:[{id:"cp",n:"Corte y peinado",p:28},{id:"co",n:"Color",p:55},{id:"mn",n:"Manicura semipermanente",p:25},{id:"lf",n:"Limpieza facial",p:45},{id:"mk",n:"Maquillaje",p:40}],
+cli:[
+{id:1,n:"Carmen Ruiz",t:"600 000 001",v:14,u:"hace 2 semanas",x:"Prefiere tardes. Alergia al amoníaco."},
+{id:2,n:"Laura Gil",t:"600 000 002",v:6,u:"hace 1 mes",x:"Se casa en primavera. Pide prueba de maquillaje."},
+{id:3,n:"Sofía Marín",t:"600 000 003",v:1,u:"esta semana",x:"Cliente nueva. Llegó por Google."},
+{id:4,n:"Ana Belén Soto",t:"600 000 004",v:22,u:"hace 3 semanas",x:"Color cada 6 semanas."},
+{id:5,n:"Paula Vera",t:"600 000 005",v:3,u:"hace 2 meses",x:"Prefiere avisos por WhatsApp."},
+{id:6,n:"Inés Campos",t:"600 000 006",v:0,u:"sin visitas",x:"Pidió presupuesto de tratamiento capilar."},
+{id:7,n:"Rocío Lara",t:"600 000 007",v:9,u:"hace 10 días",x:"Manicura quincenal."},
+{id:8,n:"Elena Ortiz",t:"600 000 008",v:1,u:"esta semana",x:"Regalo de cumpleaños de una amiga."}],
+pres:[
+{id:1,n:"Pack novia (prueba y día)",c:"Laura Gil",i:380,e:"Enviado"},
+{id:2,n:"Tratamiento capilar reparador",c:"Inés Campos",i:120,e:"Nueva"},
+{id:3,n:"Maquillaje de comunión (3 personas)",c:"Paula Vera",i:105,e:"Aceptado"},
+{id:4,n:"Mechas y corte",c:"Elena Ortiz",i:95,e:"Rechazado"}],
+citas:[]};
+const hoy=Math.min((new Date().getDay()+6)%7,5);
+const P=[["09:30",1,"cp","m"],["10:30",2,"mn","l"],["11:30",3,"co","a"],["12:30",4,"lf","l"],["16:00",5,"mk","m"],["17:00",6,"cp","a"],["18:00",7,"mn","l"]];
+let nid=1;for(let d=0;d<6;d++)for(let k=0;k<5;k++){const x=P[(k+d)%P.length];DATA.citas.push({id:nid++,d,h:x[0],c:x[1],s:x[2],p:x[3],e:d<hoy?"Atendida":k%2?"Pendiente":"Confirmada"})}
+const $=s=>document.querySelector(s),S={v:"resumen",dia:hoy,sel:null,form:null,q:""};
+const e=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const eur=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const cli=id=>DATA.cli.find(c=>c.id==id),srv=id=>DATA.serv.find(s=>s.id===id),prf=id=>DATA.prof.find(p=>p.id===id);
+const DIAS=["Lun","Mar","Mié","Jue","Vie","Sáb"];
+const hdr=(t,k)=>`<div class="sh"><h1>${t}</h1><span class="tag">${TAG[k]}</span></div>`;
+const bd=s=>`<span class="b b-${s}">${s}</span>`;
+const dia=d=>DATA.citas.filter(c=>c.d===d).sort((a,b)=>a.h.localeCompare(b.h));
+function citaRow(c,ed){const p=prf(c.p);return `<div class="row"><div><b>${c.h}</b> · ${e(cli(c.c).n)}<br><span class="mut">${srv(c.s).n} · <i class="dot" style="background:${p.c}"></i>${p.n}</span></div><div class="act">${bd(c.e)}${ed&&c.e!=="Atendida"&&c.e!=="Cancelada"?`<button class="mini" data-a="est" data-id="${c.id}">Avanzar</button><button class="mini ghost" data-a="canc" data-id="${c.id}">Cancelar</button>`:""}</div></div>`}
+function vResumen(){const hs=dia(hoy).filter(c=>c.e!=="Cancelada"),ing=hs.reduce((s,c)=>s+srv(c.s).p,0),ab=DATA.pres.filter(p=>p.e==="Nueva"||p.e==="Enviado");
+return hdr("Resumen de hoy","resumen")+`<div class="kpis"><div class="k"><span>Citas hoy</span><b>${hs.length}</b></div><div class="k"><span>Ingresos previstos</span><b>${eur(ing)}</b></div><div class="k"><span>Clientes nuevos</span><b>${DATA.cli.filter(c=>c.v<=1).length}</b></div><div class="k"><span>Presupuestos abiertos</span><b>${ab.length}</b><small>${eur(ab.reduce((s,p)=>s+p.i,0))}</small></div></div><div class="card"><h2>Próximas citas de hoy</h2>${hs.filter(c=>c.e!=="Atendida").slice(0,5).map(c=>citaRow(c)).join("")||'<p class="mut">No quedan citas hoy.</p>'}<div class="acts"><button data-a="go" data-v="agenda">Ver agenda</button><button class="ghost" data-a="go" data-v="presupuestos">Ver presupuestos</button></div></div>`}
+function formCita(){return `<form class="card" id="fcita"><label>Cliente<select name="c">${DATA.cli.map(c=>`<option value="${c.id}">${e(c.n)}</option>`).join("")}</select></label><label>Servicio<select name="s">${DATA.serv.map(s=>`<option value="${s.id}">${s.n}</option>`).join("")}</select></label><label>Profesional<select name="p">${DATA.prof.map(p=>`<option value="${p.id}">${p.n}</option>`).join("")}</select></label><label>Hora<input name="h" type="time" value="12:00"></label><button>Guardar cita</button></form>`}
+function vAgenda(){const l=dia(S.dia);
+return hdr("Agenda","agenda")+`<div class="days">${DIAS.map((n,i)=>`<button class="day${i===S.dia?" on":""}" data-a="dia" data-v="${i}">${n}${i===hoy?"<small>hoy</small>":""}</button>`).join("")}</div><button data-a="form" data-v="cita">${S.form==="cita"?"Cerrar":"Nueva cita"}</button>`+(S.form==="cita"?formCita():"")+DATA.prof.map(p=>`<div class="card"><h2><i class="dot" style="background:${p.c}"></i>${p.n}</h2>${l.filter(c=>c.p===p.id).map(c=>citaRow(c,1)).join("")||'<p class="mut">Libre todo el día.</p>'}</div>`).join("")}
+function listaCli(){const q=S.q.toLowerCase();return DATA.cli.filter(c=>c.n.toLowerCase().includes(q)).map(c=>`<div class="row sel" data-a="sel" data-id="${c.id}"><div><b>${e(c.n)}</b><br><span class="mut">${c.t} · ${c.v} visitas · ${c.u}</span></div><span class="mut">›</span></div>`).join("")||'<p class="mut">Sin resultados.</p>'}
+function vClientes(){const c=S.sel&&cli(S.sel);
+return hdr("Clientes","clientes")+`<input id="q" placeholder="Buscar cliente" value="${e(S.q)}" aria-label="Buscar cliente"><div class="card" id="lst">${listaCli()}</div>`+(c?`<div class="card"><h2>${e(c.n)}</h2><p class="mut">${c.t}</p><p>${e(c.x)}</p><h3>Citas de esta semana</h3>${DATA.citas.filter(x=>x.c===c.id).map(x=>`<div class="row"><span>${DIAS[x.d]} ${x.h} · ${srv(x.s).n}</span>${bd(x.e)}</div>`).join("")||'<p class="mut">Sin citas.</p>'}</div>`:"")}
+const NEXT={Nueva:[["Enviar presupuesto","Enviado"]],Enviado:[["Aceptado","Aceptado"],["Rechazado","Rechazado"]]};
+function formPres(){return `<form class="card" id="fpres"><label>Cliente<input name="c" placeholder="Nombre"></label><label>Servicio o pack<input name="n" placeholder="Ej. Pack novia"></label><label>Importe (€)<input name="i" type="number" min="0" placeholder="0"></label><button>Guardar solicitud</button></form>`}
+function vPres(){const tot=st=>DATA.pres.filter(p=>p.e===st).reduce((s,p)=>s+p.i,0);
+return hdr("Solicitudes y presupuestos","presupuestos")+`<div class="kpis">${["Nueva","Enviado","Aceptado"].map(s=>`<div class="k"><span>${s==="Nueva"?"Por enviar":s==="Enviado"?"Esperando respuesta":"Aceptados"}</span><b>${eur(tot(s))}</b></div>`).join("")}</div><button data-a="form" data-v="pres">${S.form==="pres"?"Cerrar":"Nueva solicitud"}</button>`+(S.form==="pres"?formPres():"")+`<div class="card">${DATA.pres.map(p=>`<div class="row"><div><b>${e(p.n)}</b><br><span class="mut">${e(p.c)} · ${eur(p.i)}</span></div><div class="act">${bd(p.e)}${(NEXT[p.e]||[]).map(x=>`<button class="mini" data-a="pres" data-id="${p.id}" data-to="${x[1]}">${x[0]}</button>`).join("")}</div></div>`).join("")}</div>`}
+const V={resumen:vResumen,agenda:vAgenda,clientes:vClientes,presupuestos:vPres};
+function render(){$("#nav").innerHTML=[["resumen","Resumen"],["agenda","Agenda"],["clientes","Clientes"],["presupuestos","Presupuestos"]].map(t=>`<button class="tab${S.v===t[0]?" on":""}" data-a="go" data-v="${t[0]}" aria-current="${S.v===t[0]?"page":"false"}">${t[1]}</button>`).join("");$("#app").innerHTML=V[S.v]()}
+document.addEventListener("click",ev=>{const t=ev.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,v=t.dataset.v,id=+t.dataset.id;
+if(a==="go"){S.v=v;S.sel=null;S.form=null}
+else if(a==="dia")S.dia=+v;
+else if(a==="form")S.form=S.form===v?null:v;
+else if(a==="est"){const c=DATA.citas.find(x=>x.id===id);c.e=c.e==="Pendiente"?"Confirmada":"Atendida"}
+else if(a==="canc")DATA.citas.find(x=>x.id===id).e="Cancelada";
+else if(a==="sel")S.sel=id;
+else if(a==="pres")DATA.pres.find(x=>x.id===id).e=t.dataset.to;
+render()});
+document.addEventListener("input",ev=>{if(ev.target.id==="q"){S.q=ev.target.value;$("#lst").innerHTML=listaCli()}});
+document.addEventListener("submit",ev=>{ev.preventDefault();const f=ev.target;
+if(f.id==="fcita"){DATA.citas.push({id:Date.now(),d:S.dia,h:f.h.value||"12:00",c:+f.c.value,s:f.s.value,p:f.p.value,e:"Pendiente"});S.form=null}
+if(f.id==="fpres"){DATA.pres.unshift({id:Date.now(),n:f.n.value.trim()||"Solicitud",c:f.c.value.trim()||"Cliente",i:Math.max(0,+f.i.value||0),e:"Nueva"});S.form=null}
+render()});
+render();
+</script></body></html>
